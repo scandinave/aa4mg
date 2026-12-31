@@ -1,3 +1,13 @@
+v0.8.3 (A11 to A17)
+
+- XLauncher Unlocked 3.0.1: "Classic (No root)" is renamed "Settings (No root)": it opens Android
+  Auto settings through their exported entry point (action com.google.android.projection.gearhead.SETTINGS),
+  with the default style of Android Auto (Material3 since AA 18.x). VnLaunchPadInternalActivity no
+  longer opens them since AA 18.x. Root launches run out of the UI thread and show a toast when Magisk
+  rejects the request or the activity is missing (they used to fail silently). Removed the
+  Interactive Troubleshooter button, the activity no longer exists in AA 18.x.
+  After a (re)install of aa4mg, Magisk may have no policy left for XLauncher: grant it root again.
+
 v0.8.2 (A11 to A17)
 
 - customize.sh drops the /data/system/package_cache entries of the packages shipped by the module.

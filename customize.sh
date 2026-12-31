@@ -192,6 +192,18 @@ if [ $API -lt 31 ] ; then
     fi
 fi
 
+# Android caches parsed packages in /data/system/package_cache and considers an entry valid
+# while it is newer than the package *folder*. Magisk only mounts the files: the folders it
+# creates are dated 1970, so an updated APK (new stub, new XLauncher...) would be ignored and
+# the previous version kept. Drop the cache entries of the packages shipped by this module.
+PKG_CACHE="${PKG_CACHE:-/data/system/package_cache}"
+for PKG_PATH in "$MODPATH"/system/product/app/* "$MODPATH"/system/product/priv-app/* \
+                "$MODPATH"/system/product/overlay/* "$MODPATH"/system/app/* \
+                "$MODPATH"/system/priv-app/* "$MODPATH"/system/overlay/* ; do
+    [ -e "$PKG_PATH" ] || continue
+    rm -f "$PKG_CACHE"/*/"$(basename "$PKG_PATH")"-*
+done
+
 # Finish installation, dependency APKs will automatically be installed on reboot
 ui_print ""
 ui_print "Installation of"

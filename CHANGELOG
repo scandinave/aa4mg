@@ -1,3 +1,10 @@
+v0.8.2 (A11 to A17)
+
+- customize.sh drops the /data/system/package_cache entries of the packages shipped by the module.
+  Android decides whether a cached parse is stale from the package folder date, and the folders
+  Magisk creates are dated 1970: when updating from an older aa4mg, the new stub and XLauncher were
+  ignored and the previous versions kept (seen when updating 0.6.4 -> 0.8.1 on Android 17)
+
 v0.8.1 (A11 to A17)
 
 - Restore the v0.6.4 Android Auto stub (1.2.534620-stub, targetSdk 34) and its allowlist as

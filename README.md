@@ -1,9 +1,11 @@
-# Android Auto 4 MicroG (for A16, A17)
+# Android Auto 4 MicroG (for A11 to A17)
 
-> **v0.8.0** ships the Android Auto stubs of the Pixel 9a factory images for **Android 16** (CP1A.260505.005.A1)
-> and **Android 17** (CP4A.261205.008.B2), the installer picks the one matching your device.
-> For older Android versions use [v0.6.4](https://github.com/sn-00-x/aa4mg/releases/tag/v0.6.4),
-> or add a stub from a Pixel factory image matching your Android version (see [tools/README.md](tools/README.md)).
+> **v0.8.1** ships three Android Auto stubs, the installer picks the one matching your device:
+> - **Android 11 to 15**: the stub of aa4mg v0.6.4 (1.2.534620-stub)
+> - **Android 16**: Pixel 9a factory image CP1A.260505.005.A1 (1.2.554480-stub)
+> - **Android 17**: Pixel 9a factory image CP4A.261205.008.B2 (1.2.566700-stub)
+>
+> To add a stub for another Android version, see [tools/README.md](tools/README.md).
 
 This is a [Magisk](https://topjohnwu.github.io/Magisk/) module that provides an AA (Android Auto) stub as system app, optionally together with [XLauncher Unlocked](https://github.com/Rikj000/Android-Auto-XLauncher-Unlocked) and stubs for Google TTS, Google Maps & Google Search.
 It is intended to be used on de-googled devices running MicroG!

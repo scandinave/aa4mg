@@ -1,3 +1,9 @@
+v0.8.1 (A11 to A17)
+
+- Restore the v0.6.4 Android Auto stub (1.2.534620-stub, targetSdk 34) and its allowlist as
+  variants/api30, used on Android 11 to 15 (API 30 to 35) instead of the Android 16 stub
+- customize.sh only warns when the device API is outside the range covered by the variants
+
 v0.8.0 (A16, A17)
 
 - New Android 17 Android Auto stub 1.2.566700-stub (targetSdk 37) from the Pixel 9a factory image

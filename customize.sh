@@ -45,8 +45,13 @@ ui_print "*** Volume DOWN (-) = NO            ***"
 
 # Select the Android Auto stub (+ privapp allowlist) matching the Android version:
 # the highest variants/apiN with N <= API, or the lowest one if the device is older.
+# Each variant covers the API levels up to the next variant (api30 = Android 11 to 15).
 VARIANT=""
+MIN_VARIANT=""
+MAX_VARIANT=""
 for V in $(ls -d "$MODPATH"/variants/api* 2>/dev/null | sed 's/.*api//' | sort -n) ; do
+    [ -z "$MIN_VARIANT" ] && MIN_VARIANT=$V
+    MAX_VARIANT=$V
     if [ -z "$VARIANT" ] || [ "$V" -le "$API" ] ; then
         VARIANT=$V
     fi
@@ -62,7 +67,7 @@ rm -rf "$MODPATH/variants"
 
 ui_print ""
 ui_print "Android Auto stub for API $VARIANT selected (device: API $API)"
-if [ "$VARIANT" != "$API" ] ; then
+if [ "$API" -gt "$MAX_VARIANT" ] || [ "$API" -lt "$MIN_VARIANT" ] ; then
     ui_print "!!! WARNING: no stub built for API $API in this module,           !!!"
     ui_print "!!! Android Auto may miss privileged permissions. See             !!!"
     ui_print "!!! tools/README.md to add a stub from a matching Pixel image.    !!!"

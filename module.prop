@@ -1,6 +1,6 @@
 id=aa4mg
 name=Android Auto 4 MicroG
-version=aa4mg 0.8.0
-versionCode=2612240
+version=aa4mg 0.8.1
+versionCode=2612310
 author=sn00x, Byreqz & Rikj000
-description=Install Android Auto, optional stubs and XLauncher Unlocked on top of MicroG! (Android 16 & 17 stubs)
+description=Install Android Auto, optional stubs and XLauncher Unlocked on top of MicroG! (stubs for Android 11-15, 16 & 17)

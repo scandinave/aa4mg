@@ -43,6 +43,36 @@ ui_print "*** Please answer using volume keys ***"
 ui_print "*** Volume UP (+)   = YES           ***"
 ui_print "*** Volume DOWN (-) = NO            ***"
 
+# Select the Android Auto stub (+ privapp allowlist) matching the Android version:
+# the highest variants/apiN with N <= API, or the lowest one if the device is older.
+# Each variant covers the API levels up to the next variant (api30 = Android 11 to 15).
+VARIANT=""
+MIN_VARIANT=""
+MAX_VARIANT=""
+for V in $(ls -d "$MODPATH"/variants/api* 2>/dev/null | sed 's/.*api//' | sort -n) ; do
+    [ -z "$MIN_VARIANT" ] && MIN_VARIANT=$V
+    MAX_VARIANT=$V
+    if [ -z "$VARIANT" ] || [ "$V" -le "$API" ] ; then
+        VARIANT=$V
+    fi
+done
+
+if [ -z "$VARIANT" ] ; then
+    abort "No Android Auto stub found in the module (variants/apiN missing)!"
+fi
+
+mkdir -p "$MODPATH/system/product"
+cp -R "$MODPATH/variants/api$VARIANT/." "$MODPATH/system/product/"
+rm -rf "$MODPATH/variants"
+
+ui_print ""
+ui_print "Android Auto stub for API $VARIANT selected (device: API $API)"
+if [ "$API" -gt "$MAX_VARIANT" ] || [ "$API" -lt "$MIN_VARIANT" ] ; then
+    ui_print "!!! WARNING: no stub built for API $API in this module,           !!!"
+    ui_print "!!! Android Auto may miss privileged permissions. See             !!!"
+    ui_print "!!! tools/README.md to add a stub from a matching Pixel image.    !!!"
+fi
+
 # Request if Fake Google Maps stub dependency should be installed
 ui_print ""
 ui_print "*** Install Fake Google Maps stub? ***"
@@ -108,8 +138,12 @@ GMS_PATH=/data/data/com.google.android.gms/
 PHENOTYPE_DB_PATH="$GMS_PATH"databases/
 COPY_PHENOTYPE_DB="true"
 
-if [ -f "${PHENOTYPE_DB_PATH}/phenotype.db" ] ; then
-    ui_print "*** Overwrite pre-existing phenotyope.db? ***"
+if [ ! -d "$GMS_PATH" ] ; then
+    ui_print "microG (com.google.android.gms) data folder not found,"
+    ui_print "skipping phenotype.db (re-flash the module once microG has been started)"
+    COPY_PHENOTYPE_DB="false"
+elif [ -f "${PHENOTYPE_DB_PATH}phenotype.db" ] ; then
+    ui_print "*** Overwrite pre-existing phenotype.db? ***"
     ui_print ""
     if chooseport 10 "NO"; then
         ui_print "Overwriting phenotype.db"
@@ -120,40 +154,25 @@ if [ -f "${PHENOTYPE_DB_PATH}/phenotype.db" ] ; then
 fi
 
 if [ "$COPY_PHENOTYPE_DB" = "true" ] ; then
-  ui_print "Creating initial 'phenotype.db'..."
+    ui_print "Creating initial 'phenotype.db'..."
 
-  GMS_OWNER=$(stat -c '%U' "$GMS_PATH")
-  GMS_GROUP=$(stat -c '%G' "$GMS_PATH")
+    GMS_OWNER=$(stat -c '%u' "$GMS_PATH")
+    GMS_GROUP=$(stat -c '%g' "$GMS_PATH")
 
-  # Create the folder if missing + Inject the phenotype.db file
-  mkdir -p "$PHENOTYPE_DB_PATH"
-  cp "$MODPATH""$PHENOTYPE_DB_PATH"phenotype.db \
-      "$PHENOTYPE_DB_PATH"phenotype.db
+    # Create the folder if missing + Inject the phenotype.db file
+    mkdir -p "$PHENOTYPE_DB_PATH"
+    cp "$MODPATH""$PHENOTYPE_DB_PATH"phenotype.db \
+        "$PHENOTYPE_DB_PATH"phenotype.db
 
-  # Restore correct ownership
-  chown -R "$GMS_OWNER" "$PHENOTYPE_DB_PATH"
-  chgrp -R "$GMS_GROUP" "$PHENOTYPE_DB_PATH"
+    # Restore correct ownership + SELinux context
+    chown -R "$GMS_OWNER:$GMS_GROUP" "$PHENOTYPE_DB_PATH"
+    restorecon -R "$PHENOTYPE_DB_PATH" 2>/dev/null
 fi
 
-AA_PATH=/data/data/com.google.android.projection.gearhead/
-PHENOTYPE_PB_PATH="$AA_PATH"files/phenotype/shared/
-
-if [ ! -f "${PHENOTYPE_PB_PATH}com.google.android.projection.gearhead.pb" ] ; then
-    # Setup "vanilla" com.google.android.projection.gearhead.pb binary file.
-    # CoolWalk requirement, file cannot be modified..
-    ui_print "Setting up additional dependencies..."
-    AA_OWNER=$(stat -c '%U' "$AA_PATH")
-    AA_GROUP=$(stat -c '%U' "$AA_PATH")
-
-    # Create the folder if missing + Inject the binary .pb file
-    mkdir -p "$PHENOTYPE_PB_PATH"
-    cp "$MODPATH""$PHENOTYPE_PB_PATH"com.google.android.projection.gearhead.pb \
-        "$PHENOTYPE_PB_PATH"com.google.android.projection.gearhead.pb
-
-    # Restore correct ownership
-    chown -R "$AA_OWNER" "$AA_PATH"files/
-    chgrp -R "$AA_GROUP" "$AA_PATH"files/
-fi
+# The "vanilla" com.google.android.projection.gearhead.pb binary file (CoolWalk requirement)
+# can only be installed once Android Auto has a data folder, which is not the case before
+# the stub is installed (next reboot): service.sh takes care of it at boot.
+ui_print "CoolWalk phenotype file will be installed at boot by service.sh"
 
 # At this point, the module is ready for A13
 # We need to make some changes for A11 and A12
